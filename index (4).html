@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Otacílio</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1e1e2f 0%, #121212 100%);
+            --calc-bg: #2d2d44;
+            --display-bg: #0f172a;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+        }
+
+        .calculator {
+            background: var(--calc-bg);
+            width: 350px;
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .header { text-align: center; margin-bottom: 15px; }
+        #clock { font-size: 1.2rem; font-weight: bold; color: var(--accent); display: block; }
+        #greeting { font-size: 0.8rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+
+        .display-container {
+            background: var(--display-bg);
+            height: 110px;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border: 2px solid #334155;
+        }
+
+        #history { text-align: right; font-size: 0.9rem; color: #64748b; height: 20px; }
+        #result { text-align: right; font-size: 2.2rem; font-weight: bold; }
+
+        #visor-saver {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .saver-text {
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--accent);
+            animation: bounce-visor 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes bounce-visor {
+            from { transform: scale(1); opacity: 0.7; }
+            to { transform: scale(1.2); opacity: 1; }
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button {
+            height: 55px;
+            border: none;
+            border-radius: 12px;
+            background: #3e3e5a;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background: #4e4e70; transform: translateY(-2px); }
+        .btn-op { color: #fbbf24; }
+        .btn-clear { background: #ef4444; }
+        .btn-equal { background: var(--accent); grid-column: span 2; }
+    </style>
+</head>
+<body onmousemove="resetIdle()" onkeydown="resetIdle()" onclick="resetIdle()">
+
+    <div class="calculator">
+        <div class="header">
+            <span id="clock">00:00:00</span>
+            <span id="greeting">BOM DIA</span>
+        </div>
+
+        <div class="display-container">
+            <div id="visor-saver">
+                <div class="saver-text">OTACÍLIO</div>
+            </div>
+            
+            <div id="history"></div>
+            <div id="result">0</div>
+        </div>
+
+        <div class="grid">
+            <button class="btn-clear" onclick="clearAll()">AC</button>
+            <button class="btn-op" onclick="insert('(')">(</button>
+            <button class="btn-op" onclick="insert(')')">)</button>
+            <button class="btn-op" onclick="back()">⌫</button>
+            
+            <button onclick="insert('7')">7</button>
+            <button onclick="insert('8')">8</button>
+            <button onclick="insert('9')">9</button>
+            <button class="btn-op" onclick="insert('/')">/</button>
+
+            <button onclick="insert('4')">4</button>
+            <button onclick="insert('5')">5</button>
+            <button onclick="insert('6')">6</button>
+            <button class="btn-op" onclick="insert('*')">×</button>
+
+            <button onclick="insert('1')">1</button>
+            <button onclick="insert('2')">2</button>
+            <button onclick="insert('3')">3</button>
+            <button class="btn-op" onclick="insert('-')">-</button>
+
+            <button onclick="insert('0')">0</button>
+            <button onclick="insert('.')">.</button>
+            <button class="btn-equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const resDiv = document.getElementById('result');
+        const histDiv = document.getElementById('history');
+        const saver = document.getElementById('visor-saver');
+        let idleTimer;
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('pt-BR');
+            const hr = now.getHours();
+            let msg = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+            document.getElementById('greeting').innerText = msg;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function insert(val) {
+            if (resDiv.innerText === '0' && val !== '.') resDiv.innerText = val;
+            else resDiv.innerText += val;
+        }
+
+        function clearAll() {
+            resDiv.innerText = '0';
+            histDiv.innerText = '';
+        }
+
+        function back() {
+            resDiv.innerText = resDiv.innerText.length > 1 ? resDiv.innerText.slice(0, -1) : '0';
+        }
+
+        function calculate() {
+            try {
+                let expr = resDiv.innerText.replace('×', '*');
+                histDiv.innerText = resDiv.innerText + " =";
+                let result = eval(expr);
+                resDiv.innerText = Number.isInteger(result) ? result : result.toFixed(4);
+            } catch {
+                resDiv.innerText = "Erro";
+            }
+        }
+
+        function resetIdle() {
+            saver.style.display = 'none';
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                saver.style.display = 'flex';
+            }, 5000);
+        }
+
+        resetIdle();
+    </script>
+</body>
+</html>
